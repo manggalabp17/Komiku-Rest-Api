@@ -1,13 +1,31 @@
 const https = require("https");
 const axios = require("axios");
 
-const BASE_URL = "https://komiku.org";
+const BASE_URL = process.env.SCRAPER_BASE_URL || "https://komiku.org";
 const PLACEHOLDER_IMAGE_RE = /\/asset\/img\/lazy\.jpg/i;
 
 const httpsAgent = new https.Agent({
   rejectUnauthorized: false,
   keepAlive: true,
 });
+
+// Dukungan proxy (untuk menembus blokir Cloudflare terhadap IP server).
+// Set env: SCRAPER_PROXY_URL atau PROXY_URL
+// Contoh: http://user:pass@proxy-host:port atau http://proxy-host:port
+const proxyUrl = process.env.SCRAPER_PROXY_URL || process.env.PROXY_URL || null;
+let proxyAgent = null;
+if (proxyUrl) {
+  try {
+    const { HttpsProxyAgent } = require("https-proxy-agent");
+    proxyAgent = new HttpsProxyAgent(proxyUrl);
+    console.log("[scraper] Menggunakan proxy untuk semua request ke " + BASE_URL);
+  } catch (err) {
+    console.warn(
+      "[scraper] PROXY_URL di-set tetapi modul https-proxy-agent tidak tersedia:",
+      err.message
+    );
+  }
+}
 
 const requestHeaders = {
   "User-Agent":
@@ -40,7 +58,9 @@ async function fetchHtml(url, options = {}, retries = 2) {
   const absoluteUrl = getAbsoluteUrl(url);
   try {
     const { data } = await axios.get(absoluteUrl, {
-      httpsAgent,
+      ...(proxyAgent
+        ? { httpsAgent: proxyAgent, httpAgent: proxyAgent, proxy: false }
+        : { httpsAgent }),
       ...options,
       headers: {
         ...requestHeaders,

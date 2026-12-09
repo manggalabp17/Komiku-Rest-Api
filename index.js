@@ -69,6 +69,30 @@ const swaggerOptions = {
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
+// Landing page untuk root route
+app.get("/", (req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(
+    '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      "<title>Komiku REST API</title>" +
+      "<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.card{max-width:640px;width:100%;background:#1e293b;border-radius:16px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,.4)}h1{font-size:28px;color:#38bdf8;margin-bottom:8px}p.desc{color:#94a3b8;margin-bottom:24px;line-height:1.6}a.btn{display:inline-block;background:#0ea5e9;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;margin-bottom:28px}a.btn:hover{background:#0284c7}h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:12px}ul{list-style:none}li{padding:8px 0;border-bottom:1px solid #334155;font-family:monospace;font-size:14px}li span{color:#38bdf8}footer{margin-top:24px;color:#475569;font-size:12px}</style>" +
+      "</head><body><div class=\"card\"><h1>Komiku REST API</h1>" +
+      "<p class=\"desc\">REST API berbasis Express.js untuk mengambil data komik (Manga, Manhwa, Manhua) dari Komiku secara terstruktur.</p>" +
+      "<a class=\"btn\" href=\"/api-docs\">Buka Dokumentasi (Swagger UI)</a>" +
+      "<h2>Endpoint</h2><ul>" +
+      "<li><span>GET</span> /rekomendasi</li>" +
+      "<li><span>GET</span> /terbaru</li>" +
+      "<li><span>GET</span> /pustaka/page/:page</li>" +
+      "<li><span>GET</span> /komik-populer/:kategori</li>" +
+      "<li><span>GET</span> /search/:keyword</li>" +
+      "<li><span>GET</span> /detail-komik/:slug</li>" +
+      "<li><span>GET</span> /baca-chapter/:slug/:chapter</li>" +
+      "<li><span>GET</span> /genre-all</li>" +
+      "</ul><footer>Semua endpoint mengembalikan JSON. Rate limit berlaku.</footer></div></body></html>"
+  );
+});
+
 const rekomendasiRoute = require("./routes/rekomendasi");
 const terbaruRoute = require("./routes/terbaru");
 const pustakaRouter = require("./routes/pustaka");
